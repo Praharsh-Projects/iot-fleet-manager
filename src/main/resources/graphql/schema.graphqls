@@ -1,0 +1,45 @@
+enum DeviceType { SENSOR ACTUATOR GATEWAY CONTROLLER }
+enum DeviceStatus { ONLINE OFFLINE UNREACHABLE UNKNOWN }
+enum EventType { STATUS_CHANGE CONFIG_UPDATED FIRMWARE_UPDATED }
+
+type Device {
+  id: ID!
+  name: String!
+  macAddress: String!
+  ipAddress: String
+  type: DeviceType!
+  status: DeviceStatus!
+  firmwareVersion: String
+  registeredAt: String!
+  lastSeenAt: String
+  configProfileId: ID
+}
+
+type ConfigProfile {
+  id: ID!
+  name: String!
+  description: String
+  settingsJson: String!
+  createdAt: String!
+}
+
+type DeviceEvent {
+  id: ID!
+  eventType: EventType!
+  previousValue: String
+  newValue: String
+  occurredAt: String!
+}
+
+type Query {
+  devices(type: DeviceType, status: DeviceStatus): [Device!]!
+  device(id: ID!): Device
+  profiles: [ConfigProfile!]!
+  profile(id: ID!): ConfigProfile
+  deviceEvents(deviceId: ID!): [DeviceEvent!]!
+}
+
+type Mutation {
+  updateDeviceStatus(id: ID!, status: DeviceStatus!): Device!
+  assignConfigProfile(deviceId: ID!, profileId: ID!, assignedBy: String): Device!
+}
